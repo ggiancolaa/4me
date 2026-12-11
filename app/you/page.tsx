@@ -5,7 +5,7 @@ export default function YouPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col px-6 py-8">
       <Link
-        href="/"
+        href="/secret-santa"
         className="text-[0.72rem] uppercase tracking-[0.28em] text-stone"
       >
         4me
