@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import {
-  matchDescription,
-  matchLink,
-  type ProductMatch,
-} from "@/lib/match-product";
+
+type ProductMatch = {
+  brand: string;
+  name: string;
+  size: string;
+  color: string;
+  url: string;
+};
 
 type Piece = ProductMatch & {
   id: string;
@@ -22,6 +25,7 @@ export function PieceForm() {
   const [love, setLove] = useState("");
   const [match, setMatch] = useState<ProductMatch | null>(null);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     try {
@@ -60,7 +64,7 @@ export function PieceForm() {
     setError("");
   }
 
-  function findPiece() {
+  async function findPiece() {
     const trimmedQuery = query.trim();
     const trimmedLink = link.trim();
 
@@ -76,18 +80,31 @@ export function PieceForm() {
       return;
     }
 
-    const next = trimmedQuery
-      ? matchDescription(trimmedQuery)
-      : matchLink(trimmedLink);
-
-    if (!next) {
-      setError("That link did not look like a product.");
+    setBusy(true);
+    try {
+      const response = await fetch("/api/match", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ query: trimmedQuery, link: trimmedLink }),
+        signal: AbortSignal.timeout(4000),
+      });
+      const data = (await response.json()) as {
+        ok?: boolean;
+        match?: ProductMatch;
+      };
+      if (data.ok && data.match?.name) {
+        setMatch(data.match);
+        setError("");
+        return;
+      }
       setMatch(null);
-      return;
+      setError("Paste a product link and we'll confirm it from the page.");
+    } catch {
+      setMatch(null);
+      setError("Paste a product link and we'll confirm it from the page.");
+    } finally {
+      setBusy(false);
     }
-
-    setMatch(next);
-    setError("");
   }
 
   function addPiece() {
@@ -118,8 +135,9 @@ export function PieceForm() {
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     if (match) addPiece();
-    else findPiece();
+    else void findPiece();
   }
 
   const added = Math.min(pieces.length, 3);
@@ -191,8 +209,22 @@ export function PieceForm() {
             <p className="mt-1 font-serif text-2xl leading-tight tracking-[-0.03em]">
               {match.name}
             </p>
-            {match.detail ? (
-              <p className="mt-2 text-sm text-ink">{match.detail}</p>
+            {match.color || match.size ? (
+              <p className="mt-2 text-sm text-ink">
+                {[match.color, match.size ? `Size ${match.size}` : ""]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            ) : null}
+            {match.url ? (
+              <a
+                href={match.url}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 block truncate text-sm text-stone underline"
+              >
+                {match.url.replace(/^https?:\/\//, "")}
+              </a>
             ) : null}
           </div>
         ) : null}
@@ -205,9 +237,10 @@ export function PieceForm() {
 
         <button
           type="submit"
-          className="h-14 rounded-full bg-ink text-[1.05rem] text-paper transition-opacity hover:opacity-90 active:opacity-80"
+          disabled={busy}
+          className="h-14 rounded-full bg-ink text-[1.05rem] text-paper transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-60"
         >
-          {match ? "Add this piece" : "Find it"}
+          {busy ? "Finding" : match ? "Add this piece" : "Find it"}
         </button>
       </form>
 
@@ -217,8 +250,12 @@ export function PieceForm() {
             <li key={piece.id}>
               <p className="text-sm text-stone">{piece.brand}</p>
               <p className="text-base text-ink">{piece.name}</p>
-              {piece.detail ? (
-                <p className="text-sm text-stone">{piece.detail}</p>
+              {piece.color || piece.size ? (
+                <p className="text-sm text-stone">
+                  {[piece.color, piece.size ? `Size ${piece.size}` : ""]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
               ) : null}
               <p className="mt-1 text-base leading-snug text-ink">{piece.love}</p>
             </li>
