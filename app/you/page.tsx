@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PieceForm } from "@/components/piece-form";
 
 export default function YouPage() {
   return (
@@ -16,7 +17,7 @@ export default function YouPage() {
         Three pieces you already love. A photo or a link, and one line about
         why.
       </p>
-      <p className="mt-10 text-[0.95rem] tabular-nums text-ink">0 of 3 added</p>
+      <PieceForm />
     </main>
   );
 }
