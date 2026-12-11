@@ -110,12 +110,13 @@ a.btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.45em;
   min-height: 52px;
   padding: 12px 22px;
   border: 0;
   border-radius: 999px;
-  background: var(--ink);
-  color: #f6f5f2;
+  background: #3ecf8e;
+  color: #000;
   text-decoration: none;
   text-align: center;
   font-size: 15.5px;
@@ -123,16 +124,13 @@ a.btn {
   letter-spacing: -0.014em;
   line-height: 1.25;
 }
-a.btnLight {
-  background: #f6f5f2;
-  color: #161615;
+.gift {
+  font-size: 1.05em;
+  line-height: 1;
 }
 @media (hover: hover) {
   a.btn:hover {
-    background: #000;
-  }
-  a.btnLight:hover {
-    background: #fff;
+    background: #2fba7c;
   }
 }
 

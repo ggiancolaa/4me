@@ -39,9 +39,6 @@ export function ProductLanding({ fontClass }: { fontClass: string }) {
           <a className={styles.wordmark} href="#top">
             4me
           </a>
-          <Link className={styles.navCta} href={SANTA_HREF}>
-            {SANTA_LABEL}
-          </Link>
         </div>
       </header>
 
@@ -60,6 +57,9 @@ export function ProductLanding({ fontClass }: { fontClass: string }) {
               <div className={styles.actions}>
                 <Link className={styles.btn} href={SANTA_HREF}>
                   {SANTA_LABEL}
+                  <span className={styles.gift} aria-hidden="true">
+                    🎁
+                  </span>
                 </Link>
                 <a className={styles.textLink} href="#how">
                   How it works
@@ -423,8 +423,11 @@ export function ProductLanding({ fontClass }: { fontClass: string }) {
               and how it’ll feel.
             </h2>
             <p className={styles.sub}>At any brand.</p>
-            <Link className={`${styles.btn} ${styles.btnLight}`} href={SANTA_HREF}>
+            <Link className={styles.btn} href={SANTA_HREF}>
               {SANTA_LABEL}
+              <span className={styles.gift} aria-hidden="true">
+                🎁
+              </span>
             </Link>
             <p className={styles.ctaNote}>{SANTA_NOTE}</p>
             <footer className={styles.foot}>
