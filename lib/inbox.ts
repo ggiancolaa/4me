@@ -9,30 +9,51 @@ export type InboxGift = {
   size: string;
   status: InboxStatus;
   reason: string;
+  url: string;
 };
 
-const INBOX_KEY = "4me-inbox";
+const INBOX_KEY = "4me-inbox-2";
+
+export const DONATE_REASONS = [
+  "Not my fit",
+  "Wrong color",
+  "Too loud",
+  "Not my style",
+] as const;
 
 const SEEDED: InboxGift[] = [
   {
     id: "from-mira-stole",
     from: "Mira",
     brand: "Uniqlo",
-    name: "Cashmere Stole",
-    color: "Blue",
-    size: "One",
+    name: "AIRism Cotton T-Shirt",
+    color: "White",
+    size: "S",
     status: "waiting",
     reason: "",
+    url: "https://www.uniqlo.com/us/en/products/E436738-000/00",
+  },
+  {
+    id: "from-jonah-oxford",
+    from: "Jonah",
+    brand: "Uniqlo",
+    name: "Merino Crew Neck Sweater",
+    color: "Blue",
+    size: "M",
+    status: "waiting",
+    reason: "",
+    url: "https://www.uniqlo.com/us/en/products/E469395-000/00",
   },
   {
     id: "from-ade-polo",
     from: "Ade",
     brand: "Uniqlo",
-    name: "Striped Polo Shirt",
+    name: "Striped T-Shirt",
     color: "Navy",
     size: "M",
     status: "donated",
-    reason: "A little louder than I wear.",
+    reason: "Too loud",
+    url: "https://www.uniqlo.com/us/en/products/E467273-000/00",
   },
 ];
 
@@ -74,6 +95,7 @@ export function loadInbox(): InboxGift[] {
           size: typeof item.size === "string" ? item.size : "",
           status: isStatus(item.status) ? item.status : "waiting",
           reason: typeof item.reason === "string" ? item.reason.slice(0, 160) : "",
+          url: typeof item.url === "string" ? item.url : "",
         },
       ];
     });
@@ -98,6 +120,8 @@ export function keepGift(id: string) {
   return update(id, { status: "kept", reason: "" });
 }
 
-export function donateGift(id: string, reason: string) {
-  return update(id, { status: "donated", reason: reason.trim().slice(0, 160) });
+export function donateGift(id: string, reason: string, note: string) {
+  const extra = note.trim();
+  const text = extra ? `${reason}. ${extra}` : reason;
+  return update(id, { status: "donated", reason: text.slice(0, 160) });
 }

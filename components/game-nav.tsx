@@ -28,6 +28,9 @@ export function GameNav() {
           </span>
         ) : null}
       </Link>
+      <Link href="/closet" className="text-stone">
+        Closet
+      </Link>
       <Link href="/donation-bin" className="text-stone">
         Donation bin
       </Link>

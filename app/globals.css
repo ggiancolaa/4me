@@ -123,6 +123,32 @@ body {
   animation: badge-pop 0.45s ease;
 }
 
+.gift-flip {
+  perspective: 1200px;
+}
+
+.gift-flip-inner {
+  position: relative;
+  height: 34rem;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.gift-flip-inner.is-open {
+  transform: rotateY(180deg);
+}
+
+.gift-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 1.5rem;
+}
+
+.gift-reveal {
+  transform: rotateY(180deg);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wrap-paper,
   .wrap-ribbon,
@@ -130,5 +156,9 @@ body {
   .sent-note,
   .mailbox-badge {
     animation: none;
+  }
+
+  .gift-flip-inner {
+    transition: none;
   }
 }

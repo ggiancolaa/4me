@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Alien } from "@/components/alien";
+import { ProductCard } from "@/components/product-card";
 import type { Person } from "@/lib/circle";
 import { picksFor } from "@/lib/picks";
+import { productLine } from "@/lib/product-line";
 import { loadSent, saveSent, type SentGift } from "@/lib/play";
 
 const GIFT_CAP = 3;
@@ -116,16 +118,21 @@ export function GiftTable({ person }: { person: Person }) {
           <ul className="mt-8 flex flex-col gap-5">
             {mine.map((gift) => {
               const item = picks.find((pick) => pick.id === gift.itemId);
+              const detail =
+                gift.status === "donated" && gift.reason
+                  ? `${STATUS_LABEL[gift.status]}. ${gift.reason}`
+                  : STATUS_LABEL[gift.status];
               return (
                 <li key={gift.itemId}>
-                  <p className="text-sm text-stone">{item?.brand}</p>
-                  <p className="text-base text-ink">{item?.name ?? "Gift"}</p>
-                  <p className="mt-1 text-sm tracking-[0.14em] text-stone uppercase">
-                    {STATUS_LABEL[gift.status]}
-                  </p>
-                  {gift.status === "donated" && gift.reason ? (
-                    <p className="mt-1 text-base text-ink">{gift.reason}</p>
-                  ) : null}
+                  <ProductCard
+                    url={item?.url}
+                    line={
+                      item
+                        ? productLine(item.brand, item.name, item.size, item.color)
+                        : "Gift"
+                    }
+                    detail={detail}
+                  />
                 </li>
               );
             })}
@@ -150,18 +157,13 @@ export function GiftTable({ person }: { person: Person }) {
                     type="button"
                     aria-pressed={selected}
                     onClick={() => toggle(item.id)}
-                    className={`w-full rounded-2xl border px-5 py-4 text-left ${
-                      selected ? "border-ink bg-white/80" : "border-line bg-white/50"
-                    }`}
+                    className="block w-full text-left"
                   >
-                    <p className="text-sm text-stone">{item.brand}</p>
-                    <p className="mt-1 text-base text-ink">{item.name}</p>
-                    <p className="mt-1 text-sm text-stone">
-                      {[item.color, item.size ? `Size ${item.size}` : ""]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                    <p className="mt-2 text-base leading-snug text-ink">{item.note}</p>
+                    <ProductCard
+                      url={item.url}
+                      selected={selected}
+                      line={productLine(item.brand, item.name, item.size, item.color)}
+                    />
                   </button>
                 </li>
               );

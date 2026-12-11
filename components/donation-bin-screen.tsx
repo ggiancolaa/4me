@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ProductCard } from "@/components/product-card";
 import { loadInbox, type InboxGift } from "@/lib/inbox";
+import { productLine } from "@/lib/product-line";
 
 export function DonationBinScreen() {
   const [gifts, setGifts] = useState<InboxGift[]>([]);
@@ -17,15 +19,12 @@ export function DonationBinScreen() {
       ) : (
         <ul className="flex flex-col gap-6">
           {gifts.map((gift) => (
-            <li key={gift.id} className="border-t border-line pt-6 first:border-t-0 first:pt-0">
-              <p className="text-sm text-stone">From {gift.from}</p>
-              <p className="mt-1 text-base text-ink">{gift.name}</p>
-              <p className="mt-1 text-sm text-stone">
-                {[gift.color, gift.size ? `Size ${gift.size}` : ""]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-              <p className="mt-3 text-base leading-snug text-ink">{gift.reason}</p>
+            <li key={gift.id}>
+              <ProductCard
+                url={gift.url}
+                line={productLine(gift.brand, gift.name, gift.size, gift.color)}
+                detail={gift.reason}
+              />
             </li>
           ))}
         </ul>
