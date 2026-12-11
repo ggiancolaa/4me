@@ -27,3 +27,42 @@ body {
 ::selection {
   background: #eadfdc;
 }
+
+@keyframes fold-paper {
+  0% {
+    transform: rotateX(0deg);
+  }
+  45% {
+    transform: rotateX(86deg);
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+
+@keyframes draw-ribbon {
+  0%,
+  40% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.wrap-paper {
+  animation: fold-paper 0.95s ease;
+  transform-origin: center;
+}
+
+.wrap-ribbon {
+  animation: draw-ribbon 0.95s ease;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrap-paper,
+  .wrap-ribbon {
+    animation: none;
+  }
+}

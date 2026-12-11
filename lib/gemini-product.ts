@@ -28,8 +28,11 @@ function clean(value: unknown, max = 80): string {
 }
 
 function geminiKey(): string {
-  const value = process.env["GEMINI_API_KEY"];
-  return typeof value === "string" ? value.trim() : "";
+  const direct = process.env.GEMINI_API_KEY;
+  const runtime = (globalThis as { process?: { env?: NodeJS.ProcessEnv } }).process
+    ?.env?.GEMINI_API_KEY;
+  const value = direct || runtime || "";
+  return value.trim();
 }
 
 function httpsUrl(value: unknown): string {
@@ -313,11 +316,13 @@ async function errorReason(response: Response): Promise<string> {
   }
 }
 
-export async function matchWithGemini(query: string): Promise<ProductMatch | null> {
+export async function matchWithGemini(
+  query: string,
+): Promise<{ match: ProductMatch | null; reason: string }> {
   const key = geminiKey();
   if (!key) {
     note("no-key");
-    return null;
+    return { match: null, reason: "no-key" };
   }
 
   const controller = new AbortController();
@@ -348,7 +353,7 @@ export async function matchWithGemini(query: string): Promise<ProductMatch | nul
         tool,
         reason: await errorReason(response),
       });
-      return null;
+      return { match: null, reason: `http-${response.status}` };
     }
 
     const payload = (await response.json()) as GeminiBody;
@@ -371,11 +376,11 @@ export async function matchWithGemini(query: string): Promise<ProductMatch | nul
       pages: pages.length,
       text: text.length > 0,
     });
-    return match;
+    return { match, reason: match ? "ok" : "rejected" };
   } catch (error) {
     const aborted = error instanceof Error && error.name === "AbortError";
     note(aborted ? "timeout" : "error");
-    return null;
+    return { match: null, reason: aborted ? "timeout" : "error" };
   } finally {
     clearTimeout(timer);
   }
