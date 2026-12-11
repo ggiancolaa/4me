@@ -56,8 +56,6 @@ export function MapScreen() {
     update({ ...profile, photo: canvas.toDataURL("image/jpeg", 0.72) });
   }
 
-  const you = profile?.name.trim() ?? "";
-
   return (
     <>
       <section className="mt-10">
@@ -180,27 +178,6 @@ export function MapScreen() {
           </Link>
         ))}
 
-        {you && profile ? (
-          <Link
-            href="/you"
-            className="absolute flex w-16 -translate-x-1/2 flex-col items-center"
-            style={{ left: "50%", top: "84%" }}
-          >
-            <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-ink bg-paper">
-              {profile.photo ? (
-                <span
-                  role="img"
-                  aria-label=""
-                  className="h-full w-full bg-cover bg-center"
-                  style={{ backgroundImage: `url("${profile.photo}")` }}
-                />
-              ) : (
-                <Alien id={profile.alien} className="h-9 w-9" />
-              )}
-            </span>
-            <span className="mt-1 text-center text-xs text-ink">You</span>
-          </Link>
-        ) : null}
       </div>
     </>
   );

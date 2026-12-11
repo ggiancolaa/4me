@@ -16,7 +16,10 @@ type Piece = ProductMatch & {
   love: string;
 };
 
-const STORAGE_KEY = "4me-pieces";
+const STORAGE_KEY = "4me-pieces-2";
+const LEGACY_KEY = "4me-pieces";
+const LINK_PLACEHOLDER =
+  "https://shop.lululemon.com/en-ca/p/abc-slim-trouser-32/gotdvnzf82?color=79840&sz=30&fp=1";
 
 export function PieceForm() {
   const [pieces, setPieces] = useState<Piece[]>([]);
@@ -29,6 +32,7 @@ export function PieceForm() {
 
   useEffect(() => {
     try {
+      localStorage.removeItem(LEGACY_KEY);
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Piece[];
@@ -166,7 +170,7 @@ export function PieceForm() {
             autoCapitalize="none"
             autoCorrect="off"
             value={link}
-            placeholder="https://"
+            placeholder={LINK_PLACEHOLDER}
             onChange={(event) => {
               setLink(event.target.value);
               setError("");
