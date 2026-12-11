@@ -354,9 +354,9 @@ export async function matchWithGemini(
           response = await requestGemini(model, query, key, tool, controller.signal);
         }
       }
-      if (response.ok || response.status !== 404) break;
+      if (response.ok || (response.status !== 404 && response.status !== 429)) break;
       note("gemini-http", {
-        status: 404,
+        status: response.status,
         tool,
         model,
         reason: await errorReason(response),
