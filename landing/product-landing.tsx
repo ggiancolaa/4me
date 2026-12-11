@@ -419,11 +419,10 @@ export function ProductLanding({ fontClass }: { fontClass: string }) {
         <section className={styles.close} id="open" aria-labelledby="close-title">
           <div className={`${styles.wrap} ${styles.closeInner}`}>
             <h2 id="close-title">
-              Know your size
+              Build a wardrobe
               <br />
-              and how it’ll feel.
+              fit for you.
             </h2>
-            <p className={styles.sub}>At any brand.</p>
             <Link className={styles.btn} href={SANTA_HREF}>
               {SANTA_LABEL}
               <span className={styles.gift} aria-hidden="true">
