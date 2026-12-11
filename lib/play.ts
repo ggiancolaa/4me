@@ -8,9 +8,13 @@ export type Profile = {
   photo: string;
 };
 
+export type GiftStatus = "pending" | "kept" | "donated";
+
 export type SentGift = {
   personId: string;
   itemId: string;
+  status: GiftStatus;
+  reason: string;
 };
 
 const PROFILE_KEY = "4me-profile";
@@ -49,23 +53,44 @@ export function saveProfile(profile: Profile) {
   localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
 }
 
+function isStatus(value: unknown): value is GiftStatus {
+  return value === "pending" || value === "kept" || value === "donated";
+}
+
 export function loadSent(): SentGift[] {
   try {
     const raw = localStorage.getItem(SENT_KEY);
     const parsed = raw ? (JSON.parse(raw) as unknown) : [];
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (gift): gift is SentGift =>
-        !!gift &&
-        typeof gift === "object" &&
-        typeof (gift as SentGift).personId === "string" &&
-        typeof (gift as SentGift).itemId === "string",
-    );
+    return parsed.flatMap((gift) => {
+      if (!gift || typeof gift !== "object") return [];
+      const item = gift as Partial<SentGift>;
+      if (typeof item.personId !== "string" || typeof item.itemId !== "string") {
+        return [];
+      }
+      return [
+        {
+          personId: item.personId,
+          itemId: item.itemId,
+          status: isStatus(item.status) ? item.status : "pending",
+          reason: typeof item.reason === "string" ? item.reason.slice(0, 160) : "",
+        },
+      ];
+    });
   } catch {
     return [];
   }
 }
 
 export function saveSent(gifts: SentGift[]) {
-  localStorage.setItem(SENT_KEY, JSON.stringify(gifts.slice(0, 3)));
+  const kept: SentGift[] = [];
+  const seen = new Set<string>();
+  for (const gift of gifts) {
+    const key = `${gift.personId}:${gift.itemId}`;
+    if (seen.has(key)) continue;
+    if (kept.filter((item) => item.personId === gift.personId).length >= 3) continue;
+    seen.add(key);
+    kept.push(gift);
+  }
+  localStorage.setItem(SENT_KEY, JSON.stringify(kept));
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { GameNav } from "@/components/game-nav";
 import { GiftTable } from "@/components/gift-table";
 import { Wordmark } from "@/components/wordmark";
 import { findPerson } from "@/lib/circle";
@@ -15,11 +16,14 @@ export default async function PersonPage({
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col px-6 py-8">
-      <div className="flex items-center justify-between">
+      <div className="flex items-start justify-between gap-4">
         <Wordmark />
-        <Link href="/map" className="text-sm text-stone">
-          Map
-        </Link>
+        <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-sm">
+          <Link href="/map" className="text-stone">
+            Map
+          </Link>
+          <GameNav />
+        </div>
       </div>
       <GiftTable person={{ ...person, items: [] }} />
     </main>

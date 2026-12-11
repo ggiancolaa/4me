@@ -60,9 +60,75 @@ body {
   transform-origin: center;
 }
 
+@keyframes parcel-send {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.86);
+  }
+  22% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  68% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-42px) scale(0.92);
+  }
+}
+
+@keyframes sent-in {
+  0%,
+  40% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes badge-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  70% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.sent-parcel {
+  animation: parcel-send 1.25s ease both;
+}
+
+.sent-parcel:nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.sent-parcel:nth-child(3) {
+  animation-delay: 0.2s;
+}
+
+.sent-note {
+  animation: sent-in 1.25s ease both;
+}
+
+.mailbox-badge {
+  animation: badge-pop 0.45s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wrap-paper,
-  .wrap-ribbon {
+  .wrap-ribbon,
+  .sent-parcel,
+  .sent-note,
+  .mailbox-badge {
     animation: none;
   }
 }

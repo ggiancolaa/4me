@@ -1,15 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Counter } from "@/components/counter";
+import { GameNav } from "@/components/game-nav";
 
 export default function SecretSantaPage() {
   return (
     <main className="mx-auto grid min-h-dvh max-w-6xl md:grid-cols-[1.08fr_0.92fr]">
       <section className="flex flex-col px-6 pb-8 pt-7 md:px-14 md:py-12">
-        <p className="flex items-center gap-3 text-[0.72rem] uppercase tracking-[0.28em] text-stone">
-          <span className="inline-block h-px w-8 bg-ribbon" aria-hidden />
-          4me
-        </p>
+        <div className="flex items-start justify-between gap-4">
+          <p className="flex items-center gap-3 text-[0.72rem] uppercase tracking-[0.28em] text-stone">
+            <span className="inline-block h-px w-8 bg-ribbon" aria-hidden />
+            4me
+          </p>
+          <GameNav />
+        </div>
 
         <div className="mt-12 md:mt-auto md:pt-16">
           <h1 className="max-w-[18ch] font-serif text-[3.15rem] leading-[0.98] tracking-[-0.035em] text-ink sm:text-6xl">

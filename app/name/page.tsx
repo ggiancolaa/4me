@@ -1,10 +1,14 @@
+import { GameNav } from "@/components/game-nav";
 import { NameScreen } from "@/components/name-screen";
 import { Wordmark } from "@/components/wordmark";
 
 export default function NamePage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col px-6 py-8">
-      <Wordmark />
+      <div className="flex items-start justify-between gap-4">
+        <Wordmark />
+        <GameNav />
+      </div>
       <h1 className="mt-12 font-serif text-5xl leading-[0.98] tracking-[-0.035em]">
         Your name.
       </h1>
