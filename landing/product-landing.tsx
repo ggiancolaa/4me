@@ -270,9 +270,10 @@ export function ProductLanding({ fontClass }: { fontClass: string }) {
             <div className={styles.copy}>
               <h2>Shop for friends with confidence.</h2>
               <p className={styles.prose}>
-                Gift Access answers any link against your hidden profile.
-                Closet Access opens the closet. No access, and they see
-                nothing.
+                Gift Access: they paste any link and learn if it fits and if
+                you’ll enjoy it. Your clothes stay hidden. Closet Access: they
+                can browse the closet, with your notes and measurements. No
+                access: they see nothing.
               </p>
               <div
                 className={styles.tabs}
