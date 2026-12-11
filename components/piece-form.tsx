@@ -25,6 +25,7 @@ export function PieceForm() {
   const [love, setLove] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [addingMore, setAddingMore] = useState(false);
 
   useEffect(() => {
     try {
@@ -57,6 +58,11 @@ export function PieceForm() {
       // The piece still stays on screen if storage is blocked.
     }
   }, [pieces, loaded]);
+
+  useEffect(() => {
+    if (!addingMore) return;
+    document.querySelector<HTMLInputElement>('input[name="link"]')?.focus();
+  }, [addingMore]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -119,6 +125,7 @@ export function PieceForm() {
 
   const addedLabel =
     pieces.length > 3 ? `${pieces.length} added` : `${pieces.length} of 3 added`;
+  const showForm = pieces.length < 3 || addingMore;
 
   return (
     <div className="mt-10">
@@ -133,9 +140,7 @@ export function PieceForm() {
           <div className="mt-5 flex flex-col gap-3">
             <button
               type="button"
-              onClick={() => {
-                document.querySelector<HTMLInputElement>('input[name="link"]')?.focus();
-              }}
+              onClick={() => setAddingMore(true)}
               className="h-12 rounded-full border border-line text-base text-ink"
             >
               Add a couple more
@@ -150,6 +155,7 @@ export function PieceForm() {
         </div>
       ) : null}
 
+      {showForm ? (
       <form onSubmit={onSubmit} className="mt-8 flex flex-col gap-7">
         <label className="block">
           <span className="text-sm text-stone">Product link</span>
@@ -199,6 +205,7 @@ export function PieceForm() {
           {busy ? "Adding" : "Add this piece"}
         </button>
       </form>
+      ) : null}
 
       {pieces.length > 0 ? (
         <ul className="mt-10 flex flex-col gap-5 border-t border-line pt-8">
