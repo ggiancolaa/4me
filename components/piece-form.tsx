@@ -21,12 +21,9 @@ const STORAGE_KEY = "4me-pieces";
 export function PieceForm() {
   const [pieces, setPieces] = useState<Piece[]>([]);
   const [loaded, setLoaded] = useState(false);
-  const [query, setQuery] = useState("");
   const [link, setLink] = useState("");
   const [love, setLove] = useState("");
-  const [match, setMatch] = useState<ProductMatch | null>(null);
   const [error, setError] = useState("");
-  const [geminiFailed, setGeminiFailed] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -61,25 +58,23 @@ export function PieceForm() {
     }
   }, [pieces, loaded]);
 
-  function clearMatch() {
-    setMatch(null);
-    setError("");
-    setGeminiFailed(false);
-  }
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
 
-  async function findPiece() {
-    const trimmedQuery = query.trim();
     const trimmedLink = link.trim();
+    const trimmedLove = love.trim();
 
-    if (!trimmedQuery && !trimmedLink) {
-      setError("Describe a piece, or paste a link.");
-      setMatch(null);
+    if (!trimmedLink) {
+      setError("Paste a product link.");
       return;
     }
-
-    if (trimmedLink && !/^https?:\/\//i.test(trimmedLink)) {
+    if (!/^https?:\/\//i.test(trimmedLink)) {
       setError("Use a full link, starting with https://.");
-      setMatch(null);
+      return;
+    }
+    if (!trimmedLove) {
+      setError("Add one line about what you love.");
       return;
     }
 
@@ -88,73 +83,38 @@ export function PieceForm() {
       const response = await fetch("/api/match", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ query: trimmedQuery, link: trimmedLink }),
-        signal: AbortSignal.timeout(16000),
+        body: JSON.stringify({ link: trimmedLink }),
       });
       const data = (await response.json()) as {
         ok?: boolean;
-        geminiFailed?: boolean;
         match?: ProductMatch;
       };
-      if (data.ok && data.match?.name && data.match.url) {
-        setMatch(data.match);
-        setError("");
-        setGeminiFailed(false);
+      const match = data.match;
+      if (!data.ok || !match?.name || !match.url) {
+        setError("That link didn't confirm. Try the product page.");
         return;
       }
-      setMatch(null);
-      if (trimmedQuery && data.geminiFailed) {
-        setGeminiFailed(true);
-        setError("");
-        return;
-      }
-      setGeminiFailed(false);
-      setError("Paste a product link and we'll confirm it from the page.");
+
+      setPieces((current) => [
+        {
+          id: crypto.randomUUID(),
+          love: trimmedLove,
+          brand: match.brand,
+          name: match.name,
+          size: match.size,
+          color: match.color,
+          url: match.url,
+        },
+        ...current,
+      ]);
+      setLink("");
+      setLove("");
+      setError("");
     } catch {
-      setMatch(null);
-      if (trimmedQuery) {
-        setGeminiFailed(true);
-        setError("");
-      } else {
-        setGeminiFailed(false);
-        setError("Paste a product link and we'll confirm it from the page.");
-      }
+      setError("That link didn't confirm. Try the product page.");
     } finally {
       setBusy(false);
     }
-  }
-
-  function addPiece() {
-    const trimmedLove = love.trim();
-    if (!match) {
-      findPiece();
-      return;
-    }
-    if (!trimmedLove) {
-      setError("Add one line about what you love.");
-      return;
-    }
-
-    setPieces((current) => [
-      {
-        id: crypto.randomUUID(),
-        love: trimmedLove,
-        ...match,
-      },
-      ...current,
-    ]);
-    setQuery("");
-    setLink("");
-    setLove("");
-    setMatch(null);
-    setError("");
-  }
-
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy) return;
-    if (match) addPiece();
-    else void findPiece();
   }
 
   const addedLabel =
@@ -174,7 +134,7 @@ export function PieceForm() {
             <button
               type="button"
               onClick={() => {
-                document.querySelector<HTMLInputElement>('input[name="piece"]')?.focus();
+                document.querySelector<HTMLInputElement>('input[name="link"]')?.focus();
               }}
               className="h-12 rounded-full border border-line text-base text-ink"
             >
@@ -192,24 +152,7 @@ export function PieceForm() {
 
       <form onSubmit={onSubmit} className="mt-8 flex flex-col gap-7">
         <label className="block">
-          <span className="text-sm text-stone">A piece you own</span>
-          <input
-            type="text"
-            name="piece"
-            value={query}
-            placeholder="Lululemon ABC pants size 30 black"
-            onChange={(event) => {
-              setQuery(event.target.value);
-              clearMatch();
-            }}
-            className="mt-2 h-14 w-full rounded-2xl border border-line bg-white/70 px-4 text-base text-ink outline-none placeholder:text-stone/70 placeholder:italic focus:border-ink"
-          />
-        </label>
-
-        <label className="block">
-          <span className="text-xs tracking-wide text-stone">
-            Paste a product link instead
-          </span>
+          <span className="text-sm text-stone">Product link</span>
           <input
             type="url"
             name="link"
@@ -220,9 +163,9 @@ export function PieceForm() {
             placeholder="https://"
             onChange={(event) => {
               setLink(event.target.value);
-              clearMatch();
+              setError("");
             }}
-            className="mt-2 h-11 w-full rounded-xl border border-line bg-white/50 px-3 text-sm text-ink outline-none placeholder:text-stone/50 focus:border-ink"
+            className="mt-2 h-14 w-full rounded-2xl border border-line bg-white/70 px-4 text-base text-ink outline-none placeholder:text-stone/70 focus:border-ink"
           />
         </label>
 
@@ -242,50 +185,6 @@ export function PieceForm() {
           />
         </label>
 
-        {match ? (
-          <div className="rounded-2xl border border-line bg-white/70 px-5 py-4">
-            <p className="text-xs tracking-[0.16em] text-stone uppercase">
-              Confirm this
-            </p>
-            {match.brand ? (
-              <p className="mt-3 text-sm text-stone">{match.brand}</p>
-            ) : null}
-            <p className="mt-1 font-serif text-2xl leading-tight tracking-[-0.03em]">
-              {match.name}
-            </p>
-            {match.color || match.size ? (
-              <p className="mt-2 text-sm text-ink">
-                {[match.color, match.size ? `Size ${match.size}` : ""]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-            ) : null}
-            <a
-              href={match.url}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-3 block truncate text-sm text-stone underline"
-            >
-              {match.url.replace(/^https?:\/\//, "")}
-            </a>
-            <p className="mt-3 text-sm text-stone">
-              This counts once you add it.
-            </p>
-          </div>
-        ) : null}
-
-        {geminiFailed && !match ? (
-          <div className="rounded-2xl border border-line bg-white/70 px-5 py-4">
-            <p className="text-xs tracking-[0.16em] text-stone uppercase">
-              Gemini
-            </p>
-            <p className="mt-3 text-base text-ink">Gemini couldn't match that.</p>
-            <p className="mt-2 text-sm leading-relaxed text-stone">
-              Paste a product link and we'll confirm it from the page.
-            </p>
-          </div>
-        ) : null}
-
         {error ? (
           <p className="text-sm text-ribbon" role="alert">
             {error}
@@ -297,7 +196,7 @@ export function PieceForm() {
           disabled={busy}
           className="h-14 rounded-full bg-ink text-[1.05rem] text-paper transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-60"
         >
-          {busy ? "Finding" : match ? "Add this piece" : "Find it"}
+          {busy ? "Adding" : "Add this piece"}
         </button>
       </form>
 
