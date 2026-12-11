@@ -82,6 +82,7 @@ export function ProductLanding({ fontClass }: { fontClass: string }) {
                   <li>True to fit</li>
                   <li>You’ll love the fabric</li>
                   <li>Snug in the shoulders</li>
+                  <li>Pairs well with 3 pants in your closet.</li>
                 </ul>
               </div>
               <div className={styles.specs}>
