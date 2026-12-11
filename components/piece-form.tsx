@@ -26,6 +26,7 @@ export function PieceForm() {
   const [love, setLove] = useState("");
   const [match, setMatch] = useState<ProductMatch | null>(null);
   const [error, setError] = useState("");
+  const [geminiFailed, setGeminiFailed] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -63,6 +64,7 @@ export function PieceForm() {
   function clearMatch() {
     setMatch(null);
     setError("");
+    setGeminiFailed(false);
   }
 
   async function findPiece() {
@@ -91,18 +93,32 @@ export function PieceForm() {
       });
       const data = (await response.json()) as {
         ok?: boolean;
+        geminiFailed?: boolean;
         match?: ProductMatch;
       };
       if (data.ok && data.match?.name && data.match.url) {
         setMatch(data.match);
         setError("");
+        setGeminiFailed(false);
         return;
       }
       setMatch(null);
+      if (trimmedQuery && data.geminiFailed) {
+        setGeminiFailed(true);
+        setError("");
+        return;
+      }
+      setGeminiFailed(false);
       setError("Paste a product link and we'll confirm it from the page.");
     } catch {
       setMatch(null);
-      setError("Paste a product link and we'll confirm it from the page.");
+      if (trimmedQuery) {
+        setGeminiFailed(true);
+        setError("");
+      } else {
+        setGeminiFailed(false);
+        setError("Paste a product link and we'll confirm it from the page.");
+      }
     } finally {
       setBusy(false);
     }
@@ -254,6 +270,18 @@ export function PieceForm() {
             </a>
             <p className="mt-3 text-sm text-stone">
               This counts once you add it.
+            </p>
+          </div>
+        ) : null}
+
+        {geminiFailed && !match ? (
+          <div className="rounded-2xl border border-line bg-white/70 px-5 py-4">
+            <p className="text-xs tracking-[0.16em] text-stone uppercase">
+              Gemini
+            </p>
+            <p className="mt-3 text-base text-ink">Gemini couldn't match that.</p>
+            <p className="mt-2 text-sm leading-relaxed text-stone">
+              Paste a product link and we'll confirm it from the page.
             </p>
           </div>
         ) : null}

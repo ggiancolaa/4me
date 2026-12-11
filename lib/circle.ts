@@ -169,43 +169,6 @@ export const people: Person[] = [
       },
     ],
   },
-  {
-    id: "sable",
-    name: "Sable",
-    alien: "ink",
-    place: "West lamp",
-    x: 38,
-    y: 78,
-    items: [
-      {
-        id: "sable-navy",
-        brand: "Uniqlo",
-        name: "AIRism Cotton T-Shirt",
-        color: "Navy",
-        size: "L",
-        note: "The everyday one.",
-        url: "https://www.uniqlo.com/us/en/products/E454315-000/01",
-      },
-      {
-        id: "sable-white",
-        brand: "Uniqlo",
-        name: "AIRism Cotton Crew Neck Short-Sleeve T-Shirt",
-        color: "White",
-        size: "M",
-        note: "I buy the white one every year.",
-        url: "https://www.uniqlo.com/us/en/products/E436738-000/00",
-      },
-      {
-        id: "sable-pant",
-        brand: "Lululemon",
-        name: "ABC Classic-Fit 5 Pocket Pant 32L",
-        color: "Khaki",
-        size: "32",
-        note: "The pant that replaced jeans.",
-        url: "https://shop.lululemon.com/p/abc-pant-classic-32/d4mf2y9u3a",
-      },
-    ],
-  },
 ];
 
 export function findPerson(id: string): Person | undefined {

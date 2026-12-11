@@ -12,8 +12,8 @@ export default function SecretSantaPage() {
         </p>
 
         <div className="mt-12 md:mt-auto md:pt-16">
-          <h1 className="max-w-[11ch] font-serif text-[3.15rem] leading-[0.98] tracking-[-0.035em] text-ink sm:text-6xl">
-            Strangers are shopping for you.
+          <h1 className="max-w-[18ch] font-serif text-[3.15rem] leading-[0.98] tracking-[-0.035em] text-ink sm:text-6xl">
+            Strangers are shopping for you - help them.
           </h1>
           <p className="mt-6 max-w-[28ch] text-lg leading-relaxed text-stone">
             Show us 3 things you love. Strangers gift you. Keep it or donate

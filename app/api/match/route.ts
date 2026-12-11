@@ -31,7 +31,7 @@ export async function POST(request: Request) {
     const guessed = await matchWithGemini(query);
     if (guessed.match) return json({ ok: true, match: guessed.match }, guessed.reason);
     if (fromLink) return json({ ok: true, match: fromLink }, "link");
-    return json({ ok: false, needsLink: true }, guessed.reason);
+    return json({ ok: false, needsLink: true, geminiFailed: true }, guessed.reason);
   }
 
   if (fromLink) return json({ ok: true, match: fromLink }, "link");

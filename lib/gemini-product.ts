@@ -336,31 +336,27 @@ export async function matchWithGemini(
 
     for (const candidate of MODELS) {
       model = candidate;
-      tool = "google_search";
+      tool = "none";
       response = await requestGemini(model, query, key, tool, controller.signal);
-      if (response.status === 400) {
-        const reason = await errorReason(response);
-        note("gemini-http", { status: 400, tool, model, reason });
-        tool = /google_search/i.test(reason) ? "googleSearch" : "none";
-        response = await requestGemini(model, query, key, tool, controller.signal);
-        if (response.status === 400 && tool === "googleSearch") {
-          note("gemini-http", {
-            status: 400,
-            tool,
-            model,
-            reason: await errorReason(response),
-          });
-          tool = "none";
-          response = await requestGemini(model, query, key, tool, controller.signal);
-        }
+      if (response.status === 404 || response.status === 429) {
+        note("gemini-http", {
+          status: response.status,
+          tool,
+          model,
+          reason: await errorReason(response),
+        });
+        continue;
       }
-      if (response.ok || (response.status !== 404 && response.status !== 429)) break;
-      note("gemini-http", {
-        status: response.status,
-        tool,
-        model,
-        reason: await errorReason(response),
-      });
+      if (!response.ok) {
+        note("gemini-http", {
+          status: response.status,
+          tool,
+          model,
+          reason: await errorReason(response),
+        });
+        break;
+      }
+      break;
     }
 
     if (!response || !response.ok) {
@@ -385,7 +381,34 @@ export async function matchWithGemini(
       pages.push({ url: resolved, title: chunk.web?.title ?? "" });
     }
 
-    const match = selectProduct(text, query, pages);
+    let match = selectProduct(text, query, pages);
+    if (!match) {
+      const searched = await requestGemini(
+        model,
+        query,
+        key,
+        "google_search",
+        controller.signal,
+      );
+      if (searched.ok) {
+        const grounded = (await searched.json()) as GeminiBody;
+        const groundedCandidate = grounded.candidates?.[0];
+        const groundedText =
+          groundedCandidate?.content?.parts
+            ?.map((part) => part.text ?? "")
+            .join("") ?? "";
+        const groundedPages: CatalogPage[] = [];
+        for (const chunk of groundedCandidate?.groundingMetadata?.groundingChunks ?? []) {
+          const uri = chunk.web?.uri;
+          if (!uri) continue;
+          const resolved = await resolvePage(uri, controller.signal);
+          if (resolved) {
+            groundedPages.push({ url: resolved, title: chunk.web?.title ?? "" });
+          }
+        }
+        match = selectProduct(groundedText, query, groundedPages);
+      }
+    }
     note(match ? "ok" : "rejected", {
       pages: pages.length,
       text: text.length > 0,
