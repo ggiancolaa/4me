@@ -167,7 +167,7 @@ export function ProductLanding({ fontClass }: { fontClass: string }) {
         <section className={`${styles.section} ${styles.tight}`} id="pieces">
           <div className={styles.wrap}>
             <div className={styles.spread}>
-              <h2>Every piece has two sides.</h2>
+              <h2>There’s two sides to every garment.</h2>
               <p className={styles.prose}>
                 Measurements, materials, and wash. And how it actually is to
                 wear. Your profile is built from both.
@@ -268,7 +268,7 @@ export function ProductLanding({ fontClass }: { fontClass: string }) {
         <section className={styles.section} id="friends">
           <div className={`${styles.wrap} ${styles.friendsGrid}`}>
             <div className={styles.copy}>
-              <h2>Friends can shop for you.</h2>
+              <h2>Shop for friends with confidence.</h2>
               <p className={styles.prose}>
                 Gift Access answers any link against your hidden profile.
                 Closet Access opens the closet. No access, and they see
@@ -368,7 +368,7 @@ export function ProductLanding({ fontClass }: { fontClass: string }) {
         <section className={`${styles.section} ${styles.tight}`} id="learns">
           <div className={`${styles.wrap} ${styles.learnGrid}`}>
             <div>
-              <h2>It gets smarter after you buy.</h2>
+              <h2>Smarter with every purchase.</h2>
               <p className={styles.prose}>
                 Say how it actually fit and felt. As many times as you want.
                 Recent corrections count most.
