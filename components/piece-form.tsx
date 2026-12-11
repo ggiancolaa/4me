@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
 type ProductMatch = {
@@ -86,13 +87,13 @@ export function PieceForm() {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ query: trimmedQuery, link: trimmedLink }),
-        signal: AbortSignal.timeout(4000),
+        signal: AbortSignal.timeout(16000),
       });
       const data = (await response.json()) as {
         ok?: boolean;
         match?: ProductMatch;
       };
-      if (data.ok && data.match?.name) {
+      if (data.ok && data.match?.name && data.match.url) {
         setMatch(data.match);
         setError("");
         return;
@@ -140,11 +141,38 @@ export function PieceForm() {
     else void findPiece();
   }
 
-  const added = Math.min(pieces.length, 3);
+  const addedLabel =
+    pieces.length > 3 ? `${pieces.length} added` : `${pieces.length} of 3 added`;
 
   return (
     <div className="mt-10">
-      <p className="text-[1.05rem] tabular-nums text-ink">{added} of 3 added</p>
+      <p className="text-[1.05rem] tabular-nums text-ink">{addedLabel}</p>
+
+      {pieces.length >= 3 ? (
+        <div className="mt-8 rounded-3xl border border-line bg-white/50 px-5 py-5">
+          <p className="font-serif text-3xl tracking-[-0.03em]">Three is enough.</p>
+          <p className="mt-2 text-base leading-relaxed text-stone">
+            Add a couple more for better gifts, or see who else joined.
+          </p>
+          <div className="mt-5 flex flex-col gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                document.querySelector<HTMLInputElement>('input[name="piece"]')?.focus();
+              }}
+              className="h-12 rounded-full border border-line text-base text-ink"
+            >
+              Add a couple more
+            </button>
+            <Link
+              href="/map"
+              className="flex h-14 items-center justify-center rounded-full bg-ink text-[1.05rem] text-paper"
+            >
+              See the map
+            </Link>
+          </div>
+        </div>
+      ) : null}
 
       <form onSubmit={onSubmit} className="mt-8 flex flex-col gap-7">
         <label className="block">
@@ -201,7 +229,7 @@ export function PieceForm() {
         {match ? (
           <div className="rounded-2xl border border-line bg-white/70 px-5 py-4">
             <p className="text-xs tracking-[0.16em] text-stone uppercase">
-              Matched
+              Confirm this
             </p>
             {match.brand ? (
               <p className="mt-3 text-sm text-stone">{match.brand}</p>
@@ -216,16 +244,17 @@ export function PieceForm() {
                   .join(" · ")}
               </p>
             ) : null}
-            {match.url ? (
-              <a
-                href={match.url}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-3 block truncate text-sm text-stone underline"
-              >
-                {match.url.replace(/^https?:\/\//, "")}
-              </a>
-            ) : null}
+            <a
+              href={match.url}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 block truncate text-sm text-stone underline"
+            >
+              {match.url.replace(/^https?:\/\//, "")}
+            </a>
+            <p className="mt-3 text-sm text-stone">
+              This counts once you add it.
+            </p>
           </div>
         ) : null}
 

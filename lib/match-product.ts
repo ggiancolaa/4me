@@ -40,9 +40,33 @@ function titleWord(word: string): string {
   return lower.charAt(0).toUpperCase() + lower.slice(1);
 }
 
+const NAMED_SIZES: { pattern: RegExp; label: string }[] = [
+  { pattern: /\b(?:xxxl|3xl)\b/i, label: "XXXL" },
+  { pattern: /\b(?:xxl|2xl)\b/i, label: "XXL" },
+  { pattern: /\b(?:xxs|2xs)\b/i, label: "XXS" },
+  { pattern: /\bxs\b/i, label: "XS" },
+  { pattern: /\bxl\b/i, label: "XL" },
+  { pattern: /\bsmall\b/i, label: "S" },
+  { pattern: /\bmedium\b/i, label: "M" },
+  { pattern: /\blarge\b/i, label: "L" },
+];
+
 export function readSize(value: string): string {
-  const labeled = value.match(/\b(?:size|sz)\s*[:=]?\s*(\d{1,2})\b/i);
-  if (labeled) return labeled[1];
+  const labeled = value.match(
+    /\b(?:size|sz)\s*[:=]?\s*(xxxl|xxl|xxs|xl|xs|s|m|l|\d{1,2})\b/i,
+  );
+  if (labeled) {
+    const token = labeled[1].toLowerCase();
+    if (/^\d+$/.test(token)) return token;
+    if (token === "s") return "S";
+    if (token === "m") return "M";
+    if (token === "l") return "L";
+    return token.toUpperCase();
+  }
+
+  const named = NAMED_SIZES.find((entry) => entry.pattern.test(value));
+  if (named) return named.label;
+
   const query = value.match(/[?&]sz=(\d{1,2})\b/i);
   return query?.[1] ?? "";
 }
