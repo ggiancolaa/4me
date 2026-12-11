@@ -1,7 +1,7 @@
 import { readColor, readSize, type ProductMatch } from "./match-product";
 
 const TIMEOUT_MS = 11000;
-const MODEL = "gemini-2.5-flash";
+const MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash"];
 
 export type CatalogPage = {
   url: string;
@@ -250,6 +250,7 @@ async function resolvePage(url: string, signal: AbortSignal): Promise<string> {
 type SearchTool = "google_search" | "googleSearch" | "none";
 
 async function requestGemini(
+  model: string,
   query: string,
   key: string,
   tool: SearchTool,
@@ -257,7 +258,7 @@ async function requestGemini(
 ): Promise<Response> {
   const search = tool !== "none";
   return fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
       method: "POST",
       signal,
@@ -329,31 +330,44 @@ export async function matchWithGemini(
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
   try {
+    let response: Response | null = null;
     let tool: SearchTool = "google_search";
-    let response = await requestGemini(query, key, tool, controller.signal);
-    if (response.status === 400) {
-      const reason = await errorReason(response);
-      note("gemini-http", { status: 400, tool, reason });
-      tool = /google_search/i.test(reason) ? "googleSearch" : "none";
-      response = await requestGemini(query, key, tool, controller.signal);
-      if (response.status === 400 && tool === "googleSearch") {
-        note("gemini-http", {
-          status: 400,
-          tool,
-          reason: await errorReason(response),
-        });
-        tool = "none";
-        response = await requestGemini(query, key, tool, controller.signal);
-      }
-    }
+    let model = MODELS[0];
 
-    if (!response.ok) {
+    for (const candidate of MODELS) {
+      model = candidate;
+      tool = "google_search";
+      response = await requestGemini(model, query, key, tool, controller.signal);
+      if (response.status === 400) {
+        const reason = await errorReason(response);
+        note("gemini-http", { status: 400, tool, model, reason });
+        tool = /google_search/i.test(reason) ? "googleSearch" : "none";
+        response = await requestGemini(model, query, key, tool, controller.signal);
+        if (response.status === 400 && tool === "googleSearch") {
+          note("gemini-http", {
+            status: 400,
+            tool,
+            model,
+            reason: await errorReason(response),
+          });
+          tool = "none";
+          response = await requestGemini(model, query, key, tool, controller.signal);
+        }
+      }
+      if (response.ok || response.status !== 404) break;
       note("gemini-http", {
-        status: response.status,
+        status: 404,
         tool,
+        model,
         reason: await errorReason(response),
       });
-      return { match: null, reason: `http-${response.status}` };
+    }
+
+    if (!response || !response.ok) {
+      return {
+        match: null,
+        reason: `http-${response?.status ?? 0}`,
+      };
     }
 
     const payload = (await response.json()) as GeminiBody;
