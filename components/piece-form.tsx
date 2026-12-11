@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import {
+  matchDescription,
+  matchLink,
+  type ProductMatch,
+} from "@/lib/match-product";
 
-type Piece = {
+type Piece = ProductMatch & {
   id: string;
   love: string;
-  link: string;
-  photoName: string;
-  photoUrl: string;
 };
 
 const STORAGE_KEY = "4me-pieces";
@@ -15,10 +17,10 @@ const STORAGE_KEY = "4me-pieces";
 export function PieceForm() {
   const [pieces, setPieces] = useState<Piece[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [query, setQuery] = useState("");
   const [link, setLink] = useState("");
   const [love, setLove] = useState("");
-  const [photo, setPhoto] = useState<File | null>(null);
-  const [preview, setPreview] = useState("");
+  const [match, setMatch] = useState<ProductMatch | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -32,13 +34,14 @@ export function PieceForm() {
               (piece) =>
                 piece &&
                 typeof piece.love === "string" &&
-                typeof piece.id === "string",
+                typeof piece.id === "string" &&
+                typeof piece.name === "string",
             ),
           );
         }
       }
     } catch {
-      // A bad saved list should not block adding a new piece.
+      // A bad saved list should not block a new piece.
     }
     setLoaded(true);
   }, []);
@@ -46,36 +49,51 @@ export function PieceForm() {
   useEffect(() => {
     if (!loaded) return;
     try {
-      const saved = pieces.map((piece) => ({
-        ...piece,
-        photoUrl: "",
-      }));
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(pieces));
     } catch {
-      // Storage can be full or blocked. The pieces still stay on screen.
+      // The piece still stays on screen if storage is blocked.
     }
   }, [pieces, loaded]);
 
-  function choosePhoto(file: File | null) {
-    setPhoto(file);
-    setPreview((current) => {
-      if (current) URL.revokeObjectURL(current);
-      return file ? URL.createObjectURL(file) : "";
-    });
+  function clearMatch() {
+    setMatch(null);
     setError("");
   }
 
-  function addPiece(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const trimmedLove = love.trim();
+  function findPiece() {
+    const trimmedQuery = query.trim();
     const trimmedLink = link.trim();
 
-    if (!photo && !trimmedLink) {
-      setError("Add a photo or a product link.");
+    if (!trimmedQuery && !trimmedLink) {
+      setError("Describe a piece, or paste a link.");
+      setMatch(null);
       return;
     }
+
     if (trimmedLink && !/^https?:\/\//i.test(trimmedLink)) {
       setError("Use a full link, starting with https://.");
+      setMatch(null);
+      return;
+    }
+
+    const next = trimmedQuery
+      ? matchDescription(trimmedQuery)
+      : matchLink(trimmedLink);
+
+    if (!next) {
+      setError("That link did not look like a product.");
+      setMatch(null);
+      return;
+    }
+
+    setMatch(next);
+    setError("");
+  }
+
+  function addPiece() {
+    const trimmedLove = love.trim();
+    if (!match) {
+      findPiece();
       return;
     }
     if (!trimmedLove) {
@@ -87,17 +105,21 @@ export function PieceForm() {
       {
         id: crypto.randomUUID(),
         love: trimmedLove,
-        link: trimmedLink,
-        photoName: photo?.name ?? "",
-        photoUrl: preview,
+        ...match,
       },
       ...current,
     ]);
-    setLove("");
+    setQuery("");
     setLink("");
-    setPhoto(null);
-    setPreview("");
+    setLove("");
+    setMatch(null);
     setError("");
+  }
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (match) addPiece();
+    else findPiece();
   }
 
   const added = Math.min(pieces.length, 3);
@@ -106,50 +128,39 @@ export function PieceForm() {
     <div className="mt-10">
       <p className="text-[1.05rem] tabular-nums text-ink">{added} of 3 added</p>
 
-      <form onSubmit={addPiece} className="mt-8 flex flex-col gap-7">
-        <div>
-          <span className="text-sm text-stone">Photo</span>
-          <label className="mt-2 flex h-14 cursor-pointer items-center justify-center rounded-full border border-line bg-white/70 px-5 text-[1.02rem] text-ink">
-            <input
-              type="file"
-              accept="image/*"
-              className="sr-only"
-              onChange={(event) =>
-                choosePhoto(event.target.files?.[0] ?? null)
-              }
-            />
-            {photo ? photo.name : "Choose a photo"}
-          </label>
-          {preview ? (
-            // Blob previews are session-only; next/image cannot optimize them.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={preview}
-              alt=""
-              className="mt-4 h-36 w-full rounded-2xl object-cover"
-            />
-          ) : null}
-        </div>
-
-        <p className="text-center text-sm tracking-[0.16em] text-stone uppercase">
-          or
-        </p>
+      <form onSubmit={onSubmit} className="mt-8 flex flex-col gap-7">
+        <label className="block">
+          <span className="text-sm text-stone">A piece you own</span>
+          <input
+            type="text"
+            name="piece"
+            value={query}
+            placeholder="Lululemon ABC pants size 30 black"
+            onChange={(event) => {
+              setQuery(event.target.value);
+              clearMatch();
+            }}
+            className="mt-2 h-14 w-full rounded-2xl border border-line bg-white/70 px-4 text-base text-ink outline-none placeholder:text-stone/70 placeholder:italic focus:border-ink"
+          />
+        </label>
 
         <label className="block">
-          <span className="text-sm text-stone">Product link</span>
+          <span className="text-xs tracking-wide text-stone">
+            Paste a product link instead
+          </span>
           <input
             type="url"
             name="link"
             inputMode="url"
             autoCapitalize="none"
             autoCorrect="off"
-            placeholder="https://"
             value={link}
+            placeholder="https://"
             onChange={(event) => {
               setLink(event.target.value);
-              setError("");
+              clearMatch();
             }}
-            className="mt-2 h-14 w-full rounded-2xl border border-line bg-white/70 px-4 text-base text-ink outline-none placeholder:text-stone/50 focus:border-ink"
+            className="mt-2 h-11 w-full rounded-xl border border-line bg-white/50 px-3 text-sm text-ink outline-none placeholder:text-stone/50 focus:border-ink"
           />
         </label>
 
@@ -158,16 +169,33 @@ export function PieceForm() {
           <input
             type="text"
             name="love"
-            maxLength={140}
-            placeholder="The weight of the cotton"
+            maxLength={160}
             value={love}
+            placeholder="Understated colour and stretchy material"
             onChange={(event) => {
               setLove(event.target.value);
               setError("");
             }}
-            className="mt-2 h-14 w-full rounded-2xl border border-line bg-white/70 px-4 text-base text-ink outline-none placeholder:text-stone/50 focus:border-ink"
+            className="mt-2 h-14 w-full rounded-2xl border border-line bg-white/70 px-4 text-base text-ink outline-none placeholder:text-stone/70 placeholder:italic focus:border-ink"
           />
         </label>
+
+        {match ? (
+          <div className="rounded-2xl border border-line bg-white/70 px-5 py-4">
+            <p className="text-xs tracking-[0.16em] text-stone uppercase">
+              Matched
+            </p>
+            {match.brand ? (
+              <p className="mt-3 text-sm text-stone">{match.brand}</p>
+            ) : null}
+            <p className="mt-1 font-serif text-2xl leading-tight tracking-[-0.03em]">
+              {match.name}
+            </p>
+            {match.detail ? (
+              <p className="mt-2 text-sm text-ink">{match.detail}</p>
+            ) : null}
+          </div>
+        ) : null}
 
         {error ? (
           <p className="text-sm text-ribbon" role="alert">
@@ -179,30 +207,20 @@ export function PieceForm() {
           type="submit"
           className="h-14 rounded-full bg-ink text-[1.05rem] text-paper transition-opacity hover:opacity-90 active:opacity-80"
         >
-          Add this piece
+          {match ? "Add this piece" : "Find it"}
         </button>
       </form>
 
       {pieces.length > 0 ? (
-        <ul className="mt-10 flex flex-col gap-4 border-t border-line pt-8">
+        <ul className="mt-10 flex flex-col gap-5 border-t border-line pt-8">
           {pieces.map((piece) => (
-            <li key={piece.id} className="flex gap-4">
-              {piece.photoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={piece.photoUrl}
-                  alt=""
-                  className="h-16 w-16 shrink-0 rounded-xl object-cover"
-                />
-              ) : (
-                <span className="h-16 w-16 shrink-0 rounded-xl bg-white/70" />
-              )}
-              <div className="min-w-0 pt-1">
-                <p className="text-base leading-snug text-ink">{piece.love}</p>
-                {piece.link ? (
-                  <p className="mt-1 truncate text-sm text-stone">{piece.link}</p>
-                ) : null}
-              </div>
+            <li key={piece.id}>
+              <p className="text-sm text-stone">{piece.brand}</p>
+              <p className="text-base text-ink">{piece.name}</p>
+              {piece.detail ? (
+                <p className="text-sm text-stone">{piece.detail}</p>
+              ) : null}
+              <p className="mt-1 text-base leading-snug text-ink">{piece.love}</p>
             </li>
           ))}
         </ul>

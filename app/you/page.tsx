@@ -14,8 +14,7 @@ export default function YouPage() {
         Show us you.
       </h1>
       <p className="mt-5 text-lg leading-relaxed text-stone">
-        Three pieces you already love. A photo or a link, and one line about
-        why.
+        Three pieces you already own. Describe one, and a line about why.
       </p>
       <PieceForm />
     </main>
