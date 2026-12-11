@@ -9,7 +9,7 @@ export default function MapPage() {
         The map.
       </h1>
       <p className="mt-5 text-lg leading-relaxed text-stone">
-        People who joined. Tap someone to gift from what they added.
+        See everyone who joined. Tap someone to send them the perfect gift.
       </p>
       <MapScreen />
     </main>

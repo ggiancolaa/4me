@@ -1,12 +1,12 @@
 import type { AlienId } from "@/lib/play";
 
 const FILLS: Record<AlienId, string> = {
-  moss: "#6e7f62",
-  dusk: "#6d5b73",
-  clay: "#a56b55",
-  ink: "#2c3338",
-  sand: "#b08958",
-  sea: "#5e7580",
+  moss: "#3DDC4A",
+  dusk: "#B44CFF",
+  clay: "#FF5A36",
+  ink: "#2F6BFF",
+  sand: "#FFC107",
+  sea: "#14C8D4",
 };
 
 export function Alien({
@@ -29,17 +29,19 @@ export function Alien({
           x2="32"
           y2="11"
           stroke={fill}
-          strokeWidth="2"
+          strokeWidth="2.4"
           strokeLinecap="round"
         />
-        <circle cx="32" cy="8" r="3" fill={fill} />
+        <circle cx="32" cy="8" r="3.2" fill={fill} />
       </g>
-      <circle cx="26" cy="36" r="2.1" fill="#f3f0ea" />
-      <circle cx="38" cy="36" r="2.1" fill="#f3f0ea" />
+      <circle cx="25" cy="35" r="3.3" fill="#fff" />
+      <circle cx="39" cy="35" r="3.3" fill="#fff" />
+      <circle cx="25.8" cy="35.4" r="1.5" fill="#1b1916" />
+      <circle cx="39.8" cy="35.4" r="1.5" fill="#1b1916" />
       <path
-        d="M28 44c1.6 1.6 6.4 1.6 8 0"
-        stroke="#f3f0ea"
-        strokeWidth="1.4"
+        d="M24 42c2.6 4.2 13.4 4.2 16 0"
+        stroke="#fff"
+        strokeWidth="2.2"
         strokeLinecap="round"
         fill="none"
       />
