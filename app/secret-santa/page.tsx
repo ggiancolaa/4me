@@ -23,7 +23,7 @@ export default function SecretSantaPage() {
 
         <div className="mt-10 md:mb-2 md:mt-12">
           <Link
-            href="/you"
+            href="/name"
             className="flex h-14 w-full items-center justify-center rounded-full bg-ink text-[1.05rem] text-paper transition-opacity hover:opacity-90 active:opacity-80 md:max-w-sm"
           >
             Start
