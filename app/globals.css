@@ -125,11 +125,13 @@ body {
 
 .gift-flip {
   perspective: 1200px;
+  max-width: 20rem;
+  margin-inline: auto;
 }
 
 .gift-flip-inner {
   position: relative;
-  height: 34rem;
+  height: 26rem;
   transform-style: preserve-3d;
   transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
 }

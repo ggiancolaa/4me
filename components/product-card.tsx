@@ -39,9 +39,9 @@ export function ProductCard({
 
   return (
     <figure
-      className={`overflow-hidden rounded-3xl border bg-white/80 ${
+      className={`mx-auto w-full max-w-xs overflow-hidden rounded-3xl border bg-white/80 ${
         selected ? "border-ink" : "border-line"
-      } ${fill ? "flex h-full flex-col" : ""}`}
+      } ${fill ? "flex h-full max-w-none flex-col" : ""}`}
     >
       <div className={`bg-[#e7e0d6] ${fill ? "min-h-0 flex-1" : "aspect-[4/5]"}`}>
         <img

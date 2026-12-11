@@ -16,10 +16,10 @@ export default async function PersonPage({
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col px-6 py-8">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <Wordmark />
-        <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-sm">
-          <Link href="/map" className="text-stone">
+        <div className="flex flex-wrap items-center justify-end">
+          <Link href="/map" className="inline-flex min-h-11 items-center px-2 text-base text-stone">
             Map
           </Link>
           <GameNav />

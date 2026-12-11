@@ -62,10 +62,12 @@ export function MailboxScreen() {
                       <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-paper text-sm text-stone">
                         {gift.from.slice(0, 1)}
                       </span>
-                      <span className="relative mt-4 text-sm text-stone">
+                      <span className="relative mt-4 rounded-full bg-[#e7e0d6] px-3 text-sm text-stone">
                         From {gift.from}
                       </span>
-                      <span className="relative mt-1 text-base text-ink">Tap to open</span>
+                      <span className="relative mt-1 rounded-full bg-[#e7e0d6] px-3 text-base text-ink">
+                        Tap to open
+                      </span>
                     </button>
                     <div className="gift-face gift-reveal">
                       <ProductCard

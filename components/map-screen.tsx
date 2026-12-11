@@ -75,7 +75,7 @@ export function MapScreen() {
               }
               className="h-14 w-full rounded-2xl border border-line bg-white/70 px-4 text-base text-ink outline-none placeholder:text-stone/70 placeholder:italic focus:border-ink"
             />
-            <div className="mt-4 flex gap-2" role="group" aria-label="Aliens">
+            <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Aliens">
               {ALIENS.map((id) => {
                 const selected = !profile.photo && profile.alien === id;
                 return (
