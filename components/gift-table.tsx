@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Alien } from "@/components/alien";
 import type { Person } from "@/lib/circle";
+import { picksFor } from "@/lib/picks";
 import { loadSent, saveSent, type SentGift } from "@/lib/play";
 
 const GIFT_CAP = 3;
@@ -26,7 +27,7 @@ export function GiftTable({ person }: { person: Person }) {
       const additions = picked
         .filter((itemId) => !sent.some((gift) => gift.itemId === itemId && gift.personId === person.id))
         .map((itemId) => ({ personId: person.id, itemId }));
-      const next = [...sent, ...additions].slice(0, GIFT_CAP);
+      const next = [...additions, ...sent].slice(0, GIFT_CAP);
       saveSent(next);
       setSent(next);
       setWrapped(picked);
@@ -37,14 +38,14 @@ export function GiftTable({ person }: { person: Person }) {
   }, [wrapping, picked, sent, person.id]);
 
   const mine = sent.filter((gift) => gift.personId === person.id);
-  const room = Math.max(0, GIFT_CAP - sent.length);
+  const picks = picksFor(person.id);
 
   function toggle(itemId: string) {
     if (mine.some((gift) => gift.itemId === itemId)) return;
     setWrapped([]);
     setPicked((current) => {
       if (current.includes(itemId)) return current.filter((id) => id !== itemId);
-      if (current.length >= room) return current;
+      if (current.length >= GIFT_CAP) return current;
       return [...current, itemId];
     });
   }
@@ -62,11 +63,11 @@ export function GiftTable({ person }: { person: Person }) {
           <p className="mt-1 text-sm text-stone">{person.place}</p>
         </div>
       </div>
-      <p className="mt-6 text-lg leading-relaxed text-stone">
-        Only what they added. Wrap up to {GIFT_CAP}.
-      </p>
-      <p className="mt-2 text-sm tabular-nums text-ink">
-        {sent.length} of {GIFT_CAP} wrapped
+      <h2 className="mt-8 font-serif text-4xl leading-none tracking-[-0.03em]">
+        Choose 3 to gift.
+      </h2>
+      <p className="mt-3 text-sm tabular-nums text-ink">
+        {picked.length} of {GIFT_CAP} chosen
       </p>
 
       {wrapping ? (
@@ -86,7 +87,7 @@ export function GiftTable({ person }: { person: Person }) {
       ) : null}
 
       <ul className="mt-8 flex flex-col gap-3">
-        {person.items.map((item) => {
+        {picks.map((item) => {
           const already = mine.some((gift) => gift.itemId === item.id);
           const selected = picked.includes(item.id);
           return (
@@ -101,7 +102,7 @@ export function GiftTable({ person }: { person: Person }) {
                 <button
                   type="button"
                   disabled={
-                    !ready || already || wrapping || (!selected && room - picked.length <= 0)
+                    !ready || already || wrapping || (!selected && picked.length >= GIFT_CAP)
                   }
                   aria-pressed={selected || already}
                   onClick={() => toggle(item.id)}
@@ -137,11 +138,11 @@ export function GiftTable({ person }: { person: Person }) {
 
       <button
         type="button"
-        disabled={!ready || wrapping || picked.length === 0}
+        disabled={!ready || wrapping || picked.length !== GIFT_CAP}
         onClick={() => setWrapping(true)}
         className="mt-8 h-14 w-full rounded-full bg-ink text-[1.05rem] text-paper disabled:opacity-40"
       >
-        {picked.length > 0 ? `Wrap ${picked.length}` : "Wrap"}
+        {picked.length === GIFT_CAP ? "Wrap these 3" : "Wrap"}
       </button>
     </div>
   );

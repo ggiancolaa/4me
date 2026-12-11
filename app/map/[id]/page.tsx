@@ -21,7 +21,7 @@ export default async function PersonPage({
           Map
         </Link>
       </div>
-      <GiftTable person={person} />
+      <GiftTable person={{ ...person, items: [] }} />
     </main>
   );
 }
