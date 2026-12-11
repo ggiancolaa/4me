@@ -1,6 +1,9 @@
 import { matchWithGemini } from "@/lib/gemini-product";
 import { matchLink } from "@/lib/match-product";
 
+export const dynamic = "force-dynamic";
+export const maxDuration = 15;
+
 export async function POST(request: Request) {
   let query = "";
   let link = "";

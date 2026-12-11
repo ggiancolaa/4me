@@ -86,13 +86,13 @@ export function PieceForm() {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ query: trimmedQuery, link: trimmedLink }),
-        signal: AbortSignal.timeout(4000),
+        signal: AbortSignal.timeout(16000),
       });
       const data = (await response.json()) as {
         ok?: boolean;
         match?: ProductMatch;
       };
-      if (data.ok && data.match?.name) {
+      if (data.ok && data.match?.name && data.match.url) {
         setMatch(data.match);
         setError("");
         return;
@@ -201,7 +201,7 @@ export function PieceForm() {
         {match ? (
           <div className="rounded-2xl border border-line bg-white/70 px-5 py-4">
             <p className="text-xs tracking-[0.16em] text-stone uppercase">
-              Matched
+              Confirm this
             </p>
             {match.brand ? (
               <p className="mt-3 text-sm text-stone">{match.brand}</p>
@@ -216,16 +216,17 @@ export function PieceForm() {
                   .join(" · ")}
               </p>
             ) : null}
-            {match.url ? (
-              <a
-                href={match.url}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-3 block truncate text-sm text-stone underline"
-              >
-                {match.url.replace(/^https?:\/\//, "")}
-              </a>
-            ) : null}
+            <a
+              href={match.url}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 block truncate text-sm text-stone underline"
+            >
+              {match.url.replace(/^https?:\/\//, "")}
+            </a>
+            <p className="mt-3 text-sm text-stone">
+              This counts once you add it.
+            </p>
           </div>
         ) : null}
 
