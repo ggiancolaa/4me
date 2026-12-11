@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f3f0ea;
+  --ink: #1b1916;
+  --stone: #5c574f;
+  --line: #ddd6cb;
+  --ribbon: #7a3e45;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-stone: var(--stone);
+  --color-line: var(--line);
+  --color-ribbon: var(--ribbon);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+::selection {
+  background: #eadfdc;
+}
